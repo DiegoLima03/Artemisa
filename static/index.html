@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artemisa · Motor Inteligente de Fondos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        accent: '#4ADE80',
+                        surface: '#0b0b0f',
+                        surfaceAlt: '#101019'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans antialiased">
+    <div class="mx-auto flex min-h-screen max-w-7xl flex-col px-6 py-8 md:px-10 lg:px-16">
+        <header class="flex flex-wrap items-center justify-between gap-6 pb-8">
+            <div class="flex items-center gap-4">
+                <div class="neon-border flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900/60">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="h-7 w-7 text-accent">
+                        <path d="M32 6L6 50h52L32 6zM32 18l12.5 21H19.5L32 18z" fill="currentColor" fill-opacity=".85"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.4em] text-slate-400">Artemisa</p>
+                    <h1 class="mt-1 text-xl font-semibold text-white sm:text-2xl">Plataforma de Inteligencia Patrimonial</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="action-pill hidden md:inline-flex"><i class="fa-regular fa-circle-question"></i> Guía de Uso</button>
+                <button class="h-11 w-11 rounded-full border border-white/10 bg-white/10 text-sm font-semibold text-white transition hover:border-accent hover:text-accent">
+                    GR
+                </button>
+            </div>
+        </header>
+
+        <main class="flex flex-grow flex-col gap-8 pb-12">
+            <section class="glass-surface p-6 md:p-8 lg:p-10">
+                <div class="flex flex-col gap-8">
+                    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                            <span class="action-pill"><i class="fa-solid fa-chart-line"></i> Ranking de Fondos</span>
+                            <h2 class="mt-4 text-3xl font-semibold text-white lg:text-4xl">Motor Inteligente Artemisa</h2>
+                            <p class="mt-3 max-w-xl text-sm text-slate-300 lg:text-base">
+                                Evalúa miles de fondos con nuestra fórmula de eficiencia ponderada. Analiza retornos, riesgo y disponibilidad en un panel listo para decidir.
+                            </p>
+                        </div>
+                        <div class="toolbar w-full max-w-xl">
+                            <div class="flex flex-col gap-2">
+                                <label for="sort-select" class="text-[11px] uppercase tracking-[0.3em] text-slate-400">Ordenar por</label>
+                                <div class="relative">
+                                    <select id="sort-select" class="w-full appearance-none pr-10">
+                                        <option value="nota">Nota Artemisa</option>
+                                        <option value="rentabilidad">Rentabilidad 12M</option>
+                                        <option value="volatilidad">Volatilidad 12M</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500"></i>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label for="search-input" class="text-[11px] uppercase tracking-[0.3em] text-slate-400">Buscador de fondos</label>
+                                <div class="flex">
+                                    <input type="text" id="search-input" class="search-input flex-1 rounded-r-none" placeholder="Nombre, gestora o ISIN…" autocomplete="off">
+                                    <button class="search-button rounded-l-none" id="search-button" type="button">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-panel p-5 md:p-6">
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <p class="text-[11px] uppercase tracking-[0.3em] text-slate-400">Tipo de activo</p>
+                            <span class="gradient-chip">Motor Artemisa · V3</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="mb-2 text-xs uppercase tracking-[0.25em] text-slate-500">Renta variable</p>
+                                <div id="filter-container" class="flex flex-wrap gap-3">
+                                    <button class="filter-chip active" data-category="rv_world"><i class="fa-solid fa-globe"></i> Renta Variable Mundial</button>
+                                    <button class="filter-chip" data-category="rv_usa"><i class="fa-solid fa-flag-usa"></i> Renta Variable USA</button>
+                                    <button class="filter-chip" data-category="rv_eu"><i class="fa-solid fa-earth-europe"></i> Europa Core</button>
+                                    <button class="filter-chip" data-category="rv_tech"><i class="fa-solid fa-microchip"></i> Tecnológicas</button>
+                                    <button class="filter-chip" data-category="rv_mid"><i class="fa-solid fa-chart-simple"></i> Small & Mid Cap</button>
+                                    <button class="filter-chip" data-category="rv_emg"><i class="fa-solid fa-earth-asia"></i> Emergentes</button>
+                                    <button class="filter-chip" data-category="rv_ind"><i class="fa-solid fa-bolt"></i> India</button>
+                                    <button class="filter-chip" data-category="rv_chi"><i class="fa-solid fa-dragon"></i> China</button>
+                                    <button class="filter-chip" data-category="rv_jap"><i class="fa-solid fa-landmark"></i> Japón</button>
+                                    <button class="filter-chip" data-category="rv_esp"><i class="fa-solid fa-city"></i> España</button>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-2 text-xs uppercase tracking-[0.25em] text-slate-500">Renta fija & Alternativos</p>
+                                <div class="flex flex-wrap gap-3">
+                                    <button class="filter-chip" data-category="rf_corto"><i class="fa-solid fa-arrow-down-short-wide"></i> Renta Fija Corto</button>
+                                    <button class="filter-chip" data-category="rf_medio"><i class="fa-solid fa-wave-square"></i> Renta Fija Medio</button>
+                                    <button class="filter-chip" data-category="rf_largo"><i class="fa-solid fa-chart-gantt"></i> Renta Fija Largo</button>
+                                    <button class="filter-chip" data-category="mixtos_def"><i class="fa-solid fa-shield-heart"></i> Mixtos Defensivo</button>
+                                    <button class="filter-chip" data-category="mixtos"><i class="fa-solid fa-diagram-project"></i> Mixtos Dinámico</button>
+                                    <button class="filter-chip" data-category="alternativos"><i class="fa-solid fa-atom"></i> Alternativos</button>
+                                    <button class="filter-chip" data-category="alt_def"><i class="fa-solid fa-seedling"></i> Alt. Defensivos</button>
+                                    <button class="filter-chip" data-category="monetario"><i class="fa-solid fa-coins"></i> Monetario</button>
+                                    <button class="filter-chip" data-category="nicho"><i class="fa-solid fa-mountain-sun"></i> Niche Ideas</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.25em] text-slate-500">Categoría activa</p>
+                            <h3 id="categoria-activa" class="mt-1 text-xl font-semibold text-white">Renta Variable Mundial</h3>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="tag-available">Disponibles MY</span>
+                            <button class="action-pill" type="button">
+                                <i class="fa-solid fa-download"></i> Exportar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <div class="table-scroll">
+                            <table class="w-full border-collapse">
+                                <thead class="table-header">
+                                    <tr>
+                                        <th class="text-left">Nombre</th>
+                                        <th class="text-center">Disp.</th>
+                                        <th class="text-center">Rent. 12M</th>
+                                        <th class="text-center">Vol. 12M</th>
+                                        <th class="text-center">Rent. 3A</th>
+                                        <th class="text-center">Vol. 3A</th>
+                                        <th class="text-center">Rent. 5A</th>
+                                        <th class="text-center">Vol. 5A</th>
+                                        <th class="text-right">Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-fondos" class="table-data text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500">* Nota Artemisa: Fórmula propietaria que pondera Sharpe, consistencia y TER. Escala 0 – 10.</p>
+
+                    <div class="border border-white/10 rounded-xl bg-slate-900/40 p-6 flex flex-col gap-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-white">Alta rápida de fondo</h4>
+                            <p class="text-sm text-slate-400">Completa los campos obligatorios para añadir un nuevo fondo al catálogo.</p>
+                        </div>
+                        <form id="catalog-form" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                            <label class="flex flex-col gap-2">
+                                <span class="text-xs uppercase tracking-[0.25em] text-slate-400">Código Morningstar</span>
+                                <input id="catalog-data-symbol" name="data_symbol" type="text" autocomplete="off"
+                                    placeholder="Ej: FR0000989626 o F0G0033S3X"
+                                    class="w-full rounded-md border border-white/10 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none focus:ring-0">
+                            </label>
+                            <label class="flex flex-col gap-2 lg:col-span-2">
+                                <span class="text-xs uppercase tracking-[0.25em] text-slate-400">Nombre *</span>
+                                <input id="catalog-name" name="name" type="text" required autocomplete="off"
+                                    class="w-full rounded-md border border-white/10 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none focus:ring-0">
+                            </label>
+                            <label class="flex flex-col gap-2">
+                                <span class="text-xs uppercase tracking-[0.25em] text-slate-400">ISIN *</span>
+                                <input id="catalog-isin" name="isin" type="text" required autocomplete="off"
+                                    class="w-full rounded-md border border-white/10 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none focus:ring-0">
+                            </label>
+                            <label class="flex flex-col gap-2">
+                                <span class="text-xs uppercase tracking-[0.25em] text-slate-400">Categoría *</span>
+                                <select id="catalog-category" name="category" required
+                                    class="w-full rounded-md border border-white/10 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none focus:ring-0 appearance-none">
+                                    <option value="" disabled selected>Selecciona una categoría</option>
+                                </select>
+                            </label>
+                            <label class="flex flex-col gap-2">
+                                <span class="text-xs uppercase tracking-[0.25em] text-slate-400">TER</span>
+                                <input id="catalog-ter" name="ter" type="number" step="0.01" min="0" autocomplete="off"
+                                    class="w-full rounded-md border border-white/10 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 focus:border-accent focus:outline-none focus:ring-0">
+                            </label>
+                            <div class="md:col-span-2 lg:col-span-3 flex items-center gap-2">
+                                <input id="catalog-available" name="is_available" type="checkbox"
+                                    class="h-4 w-4 rounded border border-white/20 bg-slate-900/60 text-accent focus:ring-0">
+                                <label for="catalog-available" class="text-sm text-slate-300">Disponible para cartera MY</label>
+                            </div>
+                            <div class="md:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-3">
+                                <button id="catalog-submit" type="submit"
+                                    class="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-slate-900 transition hover:bg-accent/90 disabled:opacity-60 disabled:cursor-not-allowed">
+                                    Guardar fondo
+                                </button>
+                                <button id="catalog-reset" type="button"
+                                    class="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-slate-200 transition hover:border-accent">
+                                    Limpiar
+                                </button>
+                                <span id="catalog-feedback" class="text-sm text-slate-400"></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const categoriaActivaEl = document.getElementById('categoria-activa');
+            const filterButtons = Array.from(document.querySelectorAll('.filter-chip'));
+            const tbody = document.getElementById('tabla-fondos');
+            const searchInput = document.getElementById('search-input');
+            const sortSelect = document.getElementById('sort-select');
+            const catalogForm = document.getElementById('catalog-form');
+            const catalogSubmit = document.getElementById('catalog-submit');
+            const catalogReset = document.getElementById('catalog-reset');
+            const catalogFeedback = document.getElementById('catalog-feedback');
+            const catalogCategorySelect = document.getElementById('catalog-category');
+
+            const categoryLabels = {
+                rv_world: 'Renta Variable Mundial',
+                rv_usa: 'Renta Variable USA',
+                rv_eu: 'Renta Variable Europa',
+                rv_tech: 'Renta Variable Tecnológicas',
+                rv_mid: 'Renta Variable Small & Mid Cap',
+                rv_emg: 'Renta Variable Emergentes',
+                rv_ind: 'Renta Variable India',
+                rv_chi: 'Renta Variable China',
+                rv_jap: 'Renta Variable Japón',
+                rv_esp: 'Renta Variable España',
+                rf_corto: 'Renta Fija Corto Plazo',
+                rf_medio: 'Renta Fija Medio Plazo',
+                rf_largo: 'Renta Fija Largo Plazo',
+                mixtos_def: 'Fondos Mixtos Defensivo',
+                mixtos: 'Fondos Mixtos Dinámico',
+                alternativos: 'Fondos Alternativos',
+                alt_def: 'Alternativos Defensivos',
+                monetario: 'Fondos Monetarios',
+                nicho: 'Fondos Nicho'
+            };
+
+            let filtroActual = 'rv_world';
+            let datosCache = [];
+            let filtroBusqueda = '';
+            let ordenActual = 'nota';
+            let categoriasCatalogo = [];
+
+            function setCatalogFeedback(message = '', type = 'info') {
+                if (!catalogFeedback) return;
+                let colorClass = 'text-slate-400';
+                if (type === 'success') colorClass = 'text-accent';
+                if (type === 'error') colorClass = 'text-red-400';
+                catalogFeedback.className = `text-sm ${colorClass}`;
+                catalogFeedback.textContent = message;
+            }
+
+            function setActiveFilter(category) {
+                filterButtons.forEach(btn => {
+                    const isActive = btn.dataset.category === category;
+                    btn.classList.toggle('active', isActive);
+                });
+            }
+
+            function obtenerLabelCategoria(id) {
+                if (!id) return '';
+                const encontrada = categoriasCatalogo.find(cat => cat.id === id);
+                return encontrada ? encontrada.label : (categoryLabels[id] || id);
+            }
+
+            function sincronizarInputCategoria() {
+                if (!catalogCategorySelect) return;
+                // El formulario de alta no debe heredar la categoría activa del filtro.
+                catalogCategorySelect.value = '';
+            }
+
+            function actualizarCategoriasUI() {
+                if (!categoriasCatalogo.length) return;
+
+                // Actualizar botones si hay nuevas categorías
+                const existentes = new Set(filterButtons.map(btn => btn.dataset.category));
+                const container = document.getElementById('filter-container');
+                if (container) {
+                    categoriasCatalogo.forEach(cat => {
+                        categoryLabels[cat.id] = cat.label;
+                        if (!existentes.has(cat.id)) {
+                            const button = document.createElement('button');
+                            button.className = 'filter-chip';
+                            button.dataset.category = cat.id;
+                            button.innerHTML = `<i class="fa-solid fa-circle"></i> ${cat.label}`;
+                            container.appendChild(button);
+                            filterButtons.push(button);
+                            button.addEventListener('click', () => {
+                                filtroActual = button.dataset.category || null;
+                                categoriaActivaEl.textContent = obtenerLabelCategoria(filtroActual) || 'Todos los Fondos';
+                                setActiveFilter(filtroActual);
+                                sincronizarInputCategoria();
+                                cargarDatos();
+                            });
+                        }
+                    });
+                }
+
+                // Actualizar datalist
+                if (catalogCategorySelect) {
+                    catalogCategorySelect.innerHTML = '<option value="" disabled selected>Selecciona una categoría</option>';
+                    categoriasCatalogo.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat.id;
+                        option.textContent = cat.label;
+                        catalogCategorySelect.appendChild(option);
+                    });
+                    sincronizarInputCategoria();
+                }
+            }
+
+            function formatearPorcentaje(valor) {
+                if (typeof valor !== 'number' || Number.isNaN(valor)) return '—';
+                return valor.toFixed(2);
+            }
+
+            function countryCodeToEmoji(code) {
+                if (!code) return '🌐';
+                const codePoints = code
+                    .trim()
+                    .toUpperCase()
+                    .split('')
+                    .map(char => 127397 + char.charCodeAt());
+                return String.fromCodePoint(...codePoints);
+            }
+
+            function normalizarTexto(texto) {
+                return texto
+                    ? texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                    : '';
+            }
+
+            if (catalogForm) {
+                catalogForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    if (!catalogSubmit) return;
+
+                    const originalText = (catalogSubmit.textContent || '').trim() || 'Guardar fondo';
+                    catalogSubmit.disabled = true;
+                    catalogSubmit.textContent = 'Guardando…';
+                    setCatalogFeedback('Guardando…', 'info');
+
+                    const formData = new FormData(catalogForm);
+                    const dataSymbolRaw = (formData.get('data_symbol') || '').toString().trim();
+                    const name = (formData.get('name') || '').toString().trim();
+                    const isin = (formData.get('isin') || '').toString().trim().toUpperCase();
+                    const selectedCategoryId = catalogCategorySelect ? catalogCategorySelect.value : '';
+                    const isAvailable = formData.get('is_available') === 'on';
+                    const terRaw = (formData.get('ter') || '').toString().trim();
+
+                    if (!selectedCategoryId) {
+                        setCatalogFeedback('Selecciona una categoría válida.', 'error');
+                        catalogSubmit.disabled = false;
+                        catalogSubmit.textContent = originalText;
+                        return;
+                    }
+
+                    let ter = null;
+                    if (terRaw) {
+                        const parsedTer = Number.parseFloat(terRaw);
+                        if (Number.isNaN(parsedTer)) {
+                            setCatalogFeedback('El TER debe ser un número válido.', 'error');
+                            catalogSubmit.disabled = false;
+                    catalogSubmit.textContent = originalText;
+                            return;
+                        }
+                        ter = parsedTer;
+                    }
+
+                    if (!name || !isin) {
+                        setCatalogFeedback('Completa los campos obligatorios.', 'error');
+                        catalogSubmit.disabled = false;
+                        catalogSubmit.textContent = originalText;
+                        return;
+                    }
+
+                    const payload = {
+                        ticker: name,
+                        data_symbol: dataSymbolRaw ? dataSymbolRaw.toUpperCase() : null,
+                        name,
+                        isin,
+                        category: selectedCategoryId,
+                        is_available: isAvailable,
+                        ter
+                    };
+
+                    try {
+                        const response = await fetch('/api/catalog', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        let responseBody = null;
+                        try {
+                            responseBody = await response.json();
+                        } catch (_) {}
+                        if (!response.ok) {
+                            let errorMessage = responseBody?.detail || 'No se pudo guardar el fondo.';
+                            throw new Error(errorMessage);
+                        }
+
+                        const successMessage = responseBody?.message || 'Fondo guardado correctamente.';
+                        setCatalogFeedback(successMessage, 'success');
+                        catalogForm.reset();
+                        sincronizarInputCategoria();
+                        await cargarDatos();
+                    } catch (error) {
+                        console.error(error);
+                        setCatalogFeedback(error.message || 'Error guardando fondo.', 'error');
+                    } finally {
+                        catalogSubmit.disabled = false;
+                        catalogSubmit.textContent = originalText;
+                    }
+                });
+            }
+
+            if (catalogReset) {
+                catalogReset.addEventListener('click', () => {
+                    if (catalogForm) {
+                        catalogForm.reset();
+                    }
+                    sincronizarInputCategoria();
+                    setCatalogFeedback('', 'info');
+                });
+            }
+
+            function renderTabla() {
+                if (!datosCache.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="p-10 text-center text-slate-400">Sin datos disponibles para esta categoría.</td></tr>';
+                    return;
+                }
+
+                const filtrados = datosCache.filter(fondo => {
+                    if (!filtroBusqueda) return true;
+                    const texto = `${fondo.name} ${fondo.isin || ''} ${fondo.fund_manager || ''}`;
+                    return normalizarTexto(texto).includes(filtroBusqueda);
+                });
+
+                if (!filtrados.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="p-10 text-center text-slate-400">No se encontraron fondos que coincidan con la búsqueda.</td></tr>';
+                    return;
+                }
+
+                const ordenados = filtrados.slice().sort((a, b) => {
+                    const getValue = (fondo) => {
+                        switch (ordenActual) {
+                            case 'rentabilidad':
+                                return fondo.r_12m ?? -Infinity;
+                            case 'volatilidad':
+                                return fondo.v_12m ?? Infinity;
+                            default:
+                                return fondo.proprietary_score ?? -Infinity;
+                        }
+                    };
+
+                    if (ordenActual === 'volatilidad') {
+                        return (getValue(a) || Infinity) - (getValue(b) || Infinity);
+                    }
+                    return (getValue(b) || -Infinity) - (getValue(a) || -Infinity);
+                });
+
+                tbody.innerHTML = '';
+
+                ordenados.forEach((fondo, index) => {
+                    const ranking = index + 1;
+                    const bandera = countryCodeToEmoji(fondo.country_code);
+                    const disponibilidad = fondo.is_available
+                        ? '<span class="tag-available">MY</span>'
+                        : '<span class="text-xs text-slate-600">—</span>';
+
+                    const fila = `
+                        <tr class="fund-row transition">
+                            <td>
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-lg">${bandera}</span>
+                                        <span class="text-base font-semibold text-white">${fondo.name}</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-x-4 text-xs text-slate-400">
+                                        <span class="tracking-[0.2em] uppercase">ISIN ${fondo.isin || '—'}</span>
+                                        ${fondo.fund_manager ? `<span>Gestora · ${fondo.fund_manager}</span>` : ''}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">${disponibilidad}</td>
+                            <td class="text-center metric-positive">${formatearPorcentaje(fondo.r_12m)}</td>
+                            <td class="text-center metric-risk">${formatearPorcentaje(fondo.v_12m)}</td>
+                            <td class="text-center metric-positive metric-muted">${formatearPorcentaje(fondo.r_3y)}</td>
+                            <td class="text-center metric-risk metric-muted">${formatearPorcentaje(fondo.v_3y)}</td>
+                            <td class="text-center metric-positive metric-muted">${formatearPorcentaje(fondo.r_5y)}</td>
+                            <td class="text-center metric-risk metric-muted">${formatearPorcentaje(fondo.v_5y)}</td>
+                            <td class="text-right">
+                                <div class="flex flex-col items-end gap-2">
+                                    <div class="score-badge">
+                                        <span>${(fondo.proprietary_score ?? 0).toFixed(2)}</span>
+                                    </div>
+                                    <span class="text-xs uppercase tracking-[0.3em] text-slate-500">${ranking}º</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.insertAdjacentHTML('beforeend', fila);
+                });
+            }
+
+            async function cargarDatos() {
+                const loader = '<tr><td colspan="9" class="p-10 text-center text-accent animate-pulse">Calculando fórmula Artemisa…</td></tr>';
+                tbody.innerHTML = loader;
+
+                let url = '/api/funds';
+                if (filtroActual) {
+                    url += `?category=${encodeURIComponent(filtroActual)}`;
+                }
+
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        throw new Error(`Error de red: ${response.status}`);
+                    }
+                    const fondos = await response.json();
+                    datosCache = Array.isArray(fondos) ? fondos : [];
+                    renderTabla();
+                } catch (error) {
+                    console.error('Error obteniendo fondos', error);
+                    tbody.innerHTML = '<tr><td colspan="9" class="p-10 text-center text-red-500">Error de conexión con el motor Artemisa.</td></tr>';
+                }
+            }
+
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filtroActual = btn.dataset.category || null;
+                    categoriaActivaEl.textContent = obtenerLabelCategoria(filtroActual) || 'Todos los Fondos';
+                    setActiveFilter(filtroActual);
+                    sincronizarInputCategoria();
+                    cargarDatos();
+                });
+            });
+
+            sortSelect.addEventListener('change', () => {
+                ordenActual = sortSelect.value;
+                renderTabla();
+            });
+
+            function actualizarBusqueda() {
+                filtroBusqueda = normalizarTexto(searchInput.value);
+                renderTabla();
+            }
+
+            searchInput.addEventListener('input', actualizarBusqueda);
+            document.getElementById('search-button').addEventListener('click', actualizarBusqueda);
+
+            setActiveFilter(filtroActual);
+            categoriaActivaEl.textContent = obtenerLabelCategoria(filtroActual) || 'Renta Variable Mundial';
+            sincronizarInputCategoria();
+
+            async function cargarCategorias() {
+                try {
+                    const response = await fetch('/api/catalog/categories');
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const categorias = await response.json();
+                    if (Array.isArray(categorias) && categorias.length) {
+                        categoriasCatalogo = categorias;
+                        categorias.forEach(cat => {
+                            categoryLabels[cat.id] = cat.label;
+                        });
+                        actualizarCategoriasUI();
+                        categoriaActivaEl.textContent = obtenerLabelCategoria(filtroActual) || 'Todos los Fondos';
+                    }
+                } catch (error) {
+                    console.warn('No se pudieron obtener las categorías dinámicas, se usa fallback.', error);
+                    if (!categoriasCatalogo.length) {
+                        categoriasCatalogo = Object.entries(categoryLabels).map(([id, label]) => ({ id, label }));
+                        actualizarCategoriasUI();
+                    }
+                    categoriaActivaEl.textContent = obtenerLabelCategoria(filtroActual) || 'Todos los Fondos';
+                    sincronizarInputCategoria();
+                }
+            }
+
+            cargarCategorias().finally(() => {
+                cargarDatos();
+            });
+        });
+    </script>
+</body>
+</html>

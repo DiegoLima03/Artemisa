@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+apscheduler
+python-dotenv
+supabase
+pandas
+mstarpy>=4.0.0
